@@ -1,0 +1,1123 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>籠球果實 Basket Fruits</title>
+<style>
+:root{--bg:#14211b;--panel:#1e3128;--panel2:#28432f;--ink:#f3efe4;--muted:#a9b8ad;--accent:#e9b949;--bad:#e5604d;--good:#5cc28a;--teamA:#6ab4ef;--teamB:#ef9a6a;}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font-family:-apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif}
+body{user-select:none;-webkit-user-select:none}
+#app{max-width:1100px;margin:0 auto;padding:16px}
+h1{font-size:30px;margin:8px 0 2px;letter-spacing:3px}
+h2{font-size:19px;margin:0 0 10px}
+.sub,.muted{color:var(--muted)}
+.sub{font-size:14px}
+.card{background:var(--panel);border-radius:16px;padding:16px;margin:12px 0}
+button{font:inherit;border:none;border-radius:12px;padding:12px 18px;font-size:18px;background:var(--panel2);color:var(--ink);cursor:pointer;min-height:52px}
+button.primary{background:var(--accent);color:#2a2005;font-weight:700}
+button.danger{background:var(--bad);color:#fff;font-weight:700}
+button.small{min-height:36px;padding:6px 12px;font-size:15px}
+button:disabled{opacity:.35;cursor:default}
+button.sel{outline:3px solid var(--accent);outline-offset:-3px}
+input{font:inherit;font-size:20px;padding:12px 14px;border-radius:12px;border:2px solid var(--panel2);background:#0f1914;color:var(--ink);width:100%;user-select:text;-webkit-user-select:text}
+label{display:block;margin:6px 0;color:var(--muted)}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.grow{flex:1;min-width:160px}
+.code{font-size:48px;font-weight:800;letter-spacing:12px;color:var(--accent)}
+.seats{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.seat{background:var(--panel2);border-radius:14px;padding:14px;min-height:96px;display:flex;flex-direction:column;justify-content:center;gap:8px;border:3px solid transparent}
+.seat.me{border-color:var(--accent)}
+.tA{color:var(--teamA)}.tB{color:var(--teamB)}
+.tag{white-space:nowrap;display:inline-block;font-size:13px;padding:2px 8px;border-radius:999px;background:#0005;color:var(--muted);vertical-align:middle}
+.tag.A{color:var(--teamA)}.tag.B{color:var(--teamB)}
+.ph.img{border:none;background:none;color:inherit}
+.ph svg{width:100%;height:100%;display:block}
+.ph{width:64px;height:64px;border-radius:50%;border:3px dashed var(--fc);display:inline-flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:var(--fc);background:#0003;text-align:center;line-height:1.1;flex:none;overflow:hidden}
+.ph img{width:100%;height:100%;object-fit:cover}
+.ph.sm{width:42px;height:42px;font-size:11px;border-width:2px}
+.ph.xs{width:30px;height:30px;font-size:9px;border-width:2px}
+.pts{font-size:13px;color:var(--muted)}
+.pickgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;text-align:center}
+.pickgrid>div{background:var(--panel2);border-radius:14px;padding:12px 4px}
+.stepper{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:8px}
+.stepper button{min-height:46px;min-width:46px;padding:4px 10px;font-size:24px}
+.stepper .n{font-size:28px;font-weight:800;min-width:34px;text-align:center}
+.players{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.pl{background:var(--panel2);border-radius:14px;padding:10px;text-align:center;border:3px solid transparent}
+.pl.turn{border-color:var(--accent);box-shadow:0 0 18px #e9b94955}
+.pl.me{background:#31513a}
+.pl.out{opacity:.55}
+.pl .score{font-size:32px;font-weight:800;line-height:1.2}
+.pl .nm{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pl .st{font-size:13px;color:var(--muted);min-height:18px}
+.minihand{display:flex;gap:3px;justify-content:center;flex-wrap:wrap;margin-top:6px}
+.basket{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.bk{background:var(--panel2);border-radius:12px;padding:10px 4px;text-align:center}
+.bk .cur{font-size:15px;margin-top:4px}
+.bk .cur b{font-size:22px}
+.bk.locked{background:#0003}
+.lastcall{font-size:22px;text-align:center;margin:12px 0 4px}
+.lastcall b{color:var(--accent)}
+.hist{max-height:300px;overflow:auto;font-size:15px;line-height:1.6;user-select:text;-webkit-user-select:text}
+.hist div{padding:2px 6px;border-radius:6px}
+.hist div:nth-child(odd){background:#0002}
+.hand{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.fruitbtns{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.fruitbtns button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 2px;font-size:14px}
+.layout{display:grid;grid-template-columns:1.5fr 1fr;gap:0 14px}
+.overlay{position:fixed;inset:0;background:#000c;display:flex;align-items:center;justify-content:center;z-index:50;padding:20px}
+.overlay .box{background:var(--panel);border-radius:20px;padding:26px;max-width:560px;width:100%;text-align:center;line-height:1.6}
+.result{font-size:36px;font-weight:900;margin:6px 0}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--bad);color:#fff;padding:12px 20px;border-radius:12px;font-size:17px;z-index:60;max-width:90%}
+.notice{background:#e9b94922;border:1px solid var(--accent);border-radius:10px;padding:8px 12px;margin:8px 0}
+ul.rules{padding-left:20px;line-height:1.8;margin:0}
+/* ---- 擲骰 ---- */
+.dicerow{display:grid;grid-template-columns:1.4fr auto 80px 140px;align-items:center;gap:14px;padding:12px;border-radius:12px;margin:6px 0;background:var(--panel2)}
+.dicerow.me{outline:3px solid var(--accent);outline-offset:-3px}
+.dicerow .nm{font-size:20px;font-weight:700}
+.dicerow .dice{display:flex;gap:10px}
+.dicerow .die{width:54px;height:54px;filter:drop-shadow(0 3px 3px #0007)}
+.dicerow.rolling .die{animation:shake .22s linear infinite}
+@keyframes shake{0%{transform:rotate(-14deg) translateY(-3px)}50%{transform:rotate(12deg) translateY(2px)}100%{transform:rotate(-14deg) translateY(-3px)}}
+.dicerow .tot{font-size:26px;font-weight:900;text-align:center}
+.dicerow .rk{font-size:17px;text-align:right}
+@media (max-width:600px){.dicerow{grid-template-columns:1fr auto;}.dicerow .tot,.dicerow .rk{text-align:left}}
+/* ---- 麻將式桌面 ---- */
+.tablewrap{display:grid;grid-template-columns:minmax(170px,1fr) minmax(330px,2.3fr) minmax(170px,1fr);grid-template-rows:auto minmax(320px,auto) auto;gap:10px;margin-top:10px}
+.pos-top{grid-column:2;grid-row:1}
+.pos-left{grid-column:1;grid-row:2;align-self:center}
+.pos-right{grid-column:3;grid-row:2;align-self:center}
+.centercol{grid-column:2;grid-row:2}
+.bottomrow{grid-column:1/4;grid-row:3;display:grid;grid-template-columns:minmax(170px,1fr) minmax(330px,2.3fr) minmax(170px,1fr);gap:10px;align-items:end}
+.dir{font-size:13px;color:var(--muted);margin:0 4px 4px}
+.plate{background:var(--panel2);border-radius:14px;padding:8px 12px;display:flex;align-items:center;gap:10px;border:3px solid transparent}
+.plate .info{flex:1;min-width:0}
+.plate .nm{font-weight:700;font-size:18px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.plate .tags{display:flex;gap:4px;flex-wrap:wrap;align-items:center;margin-top:3px}
+.plate .st{font-size:13px;color:var(--accent)}
+.plate .scorebox{font-size:32px;font-weight:900;min-width:58px;text-align:right;padding-left:10px;border-left:2px solid #ffffff22}
+.plate .scorebox.neg{color:var(--bad)}
+.plate.turn{border-color:var(--accent);box-shadow:0 0 18px #e9b94966}
+.plate.out{opacity:.5}
+.plate.mine{background:#31513a}
+.spread{display:flex;gap:3px;flex-wrap:wrap;justify-content:center;margin-top:6px}
+.felt{position:relative;background:radial-gradient(circle at 50% 45%,#2f7149,#1b4a2e 75%);border-radius:30px;border:10px solid #6b4426;box-shadow:inset 0 0 50px #000a,0 6px 18px #0008;display:flex;align-items:center;justify-content:center;padding:18px;min-height:340px;height:100%}
+.ring{position:relative;width:min(100%,430px);aspect-ratio:1}
+.ring .b{position:absolute;width:11%;aspect-ratio:1;transform:translate(-50%,-50%);filter:drop-shadow(0 3px 3px #0007);transition:opacity .3s}
+.ring .b svg{width:100%;height:100%;display:block}
+.ring .b.dim{opacity:.35}
+.ring .b.lit{animation:flip .5s ease-out both;filter:drop-shadow(0 0 8px #ffe27a)}
+.ring .b.shown{filter:drop-shadow(0 0 5px #ffffff80)}
+.ring .b.flipin{animation:flipin .5s ease-out both}
+@keyframes flipin{from{transform:translate(-50%,-50%) scale(.2) rotateY(90deg);opacity:0}to{transform:translate(-50%,-50%) scale(1) rotateY(0);opacity:1}}
+@keyframes flip{from{transform:translate(-50%,-50%) scale(.2) rotateY(90deg);opacity:0}to{transform:translate(-50%,-50%) scale(1.15) rotateY(0);opacity:1}}
+.ringcenter{position:absolute;inset:20%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:4px}
+.callbig{font-size:24px;font-weight:800;line-height:1.3}
+.callbig b{color:var(--accent);font-size:34px}
+.callico{width:54px;height:54px}
+.arrow{position:absolute;width:0;height:0;animation:pulse 1s ease-in-out infinite alternate}
+.arrow.a0{bottom:4px;left:50%;margin-left:-16px;border-left:16px solid transparent;border-right:16px solid transparent;border-top:22px solid var(--accent)}
+.arrow.a2{top:4px;left:50%;margin-left:-16px;border-left:16px solid transparent;border-right:16px solid transparent;border-bottom:22px solid var(--accent)}
+.arrow.a1{left:4px;top:50%;margin-top:-16px;border-top:16px solid transparent;border-bottom:16px solid transparent;border-right:22px solid var(--accent)}
+.arrow.a3{right:4px;top:50%;margin-top:-16px;border-top:16px solid transparent;border-bottom:16px solid transparent;border-left:22px solid var(--accent)}
+@keyframes pulse{from{opacity:.35}to{opacity:1}}
+.legend .lg{display:grid;grid-template-columns:42px 1fr auto;grid-template-rows:auto auto;column-gap:8px;align-items:center;padding:4px 0;border-bottom:1px solid #ffffff12}
+.legend .lg .ph{grid-row:1/3}
+.legend .lgpts{font-size:18px;color:var(--accent)}
+.legend .lgst{grid-column:2/4;font-size:12px;color:var(--muted);min-height:0}
+.myhand{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.myhand .ph{width:52px;height:52px}
+.logbox .hist{max-height:110px}
+.logbox .hist.open{max-height:340px}
+.compact h2{font-size:17px;margin-bottom:6px}
+.compact .fruitbtns button{min-height:44px;font-size:13px}
+@media (max-width:760px){
+  .tablewrap{grid-template-columns:1fr 1fr;grid-template-rows:auto auto auto auto}
+  .pos-top{grid-column:1/3;grid-row:1}.pos-left{grid-column:1;grid-row:2}.pos-right{grid-column:2;grid-row:2}
+  .centercol{grid-column:1/3;grid-row:3}
+  .bottomrow{grid-column:1/3;grid-row:4;grid-template-columns:1fr}
+  .bottomrow>div:nth-child(2){order:-1}
+}
+@media (max-width:820px){.layout{grid-template-columns:1fr}.players{grid-template-columns:repeat(2,1fr)}}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <radialGradient id="gBall" cx="38%" cy="32%" r="70%"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#efe8d6"/><stop offset="1" stop-color="#bfb398"/></radialGradient>
+  <radialGradient id="gFig" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#b57ccf"/><stop offset="1" stop-color="#55205f"/></radialGradient>
+  <linearGradient id="gZuc" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fd46a"/><stop offset=".5" stop-color="#3f8f34"/><stop offset="1" stop-color="#245e22"/></linearGradient>
+  <radialGradient id="gMan" cx="38%" cy="38%" r="70%"><stop offset="0" stop-color="#ffc874"/><stop offset="1" stop-color="#e2700c"/></radialGradient>
+  <radialGradient id="gPear" cx="40%" cy="45%" r="70%"><stop offset="0" stop-color="#f4ee9a"/><stop offset="1" stop-color="#b3a83a"/></radialGradient>
+  <radialGradient id="gApple" cx="38%" cy="38%" r="70%"><stop offset="0" stop-color="#ff8080"/><stop offset="1" stop-color="#b01c1c"/></radialGradient>
+</defs></svg>
+<div id="app"></div>
+
+<!-- ================= 規則引擎（只在房主那台平板上運算） ================= -->
+<script id="engine">
+const Engine = (() => {
+  const FRUITS = [
+    { id: 'fig',   name: '無花果', pts: 1, color: '#c08ad6' },
+    { id: 'zuc',   name: '櫛瓜',   pts: 2, color: '#72c75f' },
+    { id: 'man',   name: '橘子',   pts: 3, color: '#f39a2e' },
+    { id: 'pear',  name: '梨子',   pts: 4, color: '#dccb4e' },
+    { id: 'apple', name: '蘋果',   pts: 5, color: '#ec5f5f' },
+  ];
+  const RULES = { players: 4, handSize: 5, maxSame: 3, maxCalls: 12, winScore: 10 };
+  const NF = FRUITS.length;
+  const TOTAL = RULES.players * RULES.handSize;
+
+  function fail(msg) { const e = new Error(msg); e.userFacing = true; throw e; }
+  const bySeat = (st, s) => st.players.find(p => p.seat === s);
+  const byPid = (st, id) => st.players.find(p => p.pid === id);
+  function log(st, t) { st.log.push(t); if (st.log.length > 300) st.log.shift(); }
+
+  function newGame(mode, seated) {
+    if (seated.length !== RULES.players) fail('需要 4 位玩家才能開始');
+    const st = {
+      mode,
+      players: seated.map(p => ({
+        pid: p.pid, name: p.name, slot: p.slot, seat: p.slot, score: 0,
+        team: mode === 'team' ? p.team : null,
+      })),
+      setNo: 0, judgeSeq: 0, log: [], winnerPid: null, winnerTeam: null,
+    };
+    if (mode === 'team' && ['A', 'B'].some(t => st.players.filter(p => p.team === t).length !== 2)) fail('2 對 2 需要每隊 2 人');
+    startSet(st);
+    return st;
+  }
+
+  // 亂數決定座位與先後，再配上由高到低、不會平手的骰子點數（點數只是表演）
+  function rollOrder(st, rng) {
+    rng = rng || Math.random;
+    const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const k = Math.floor(rng() * (i + 1)); [a[i], a[k]] = [a[k], a[i]]; } return a; };
+    let order;
+    if (st.mode === 'team') {   // 兩隊交錯 → 隊友坐對面
+      const A = shuffle(st.players.filter(p => p.team === 'A')), B = shuffle(st.players.filter(p => p.team === 'B'));
+      const [x, y] = rng() < 0.5 ? [A, B] : [B, A];
+      order = [x[0], y[0], x[1], y[1]];
+    } else order = shuffle(st.players);
+    const totals = shuffle([2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]).slice(0, order.length).sort((a, b) => b - a);
+    st.dice = {};
+    order.forEach((p, i) => {
+      p.seat = i;
+      const t = totals[i], lo = Math.max(1, t - 6), hi = Math.min(6, t - 1);
+      const d1 = lo + Math.floor(rng() * (hi - lo + 1));
+      st.dice[p.pid] = [d1, t - d1];
+    });
+  }
+
+  function finishDice(st) {
+    if (st.phase !== 'dice') return;
+    st.phase = 'pick';
+    const order = st.players.slice().sort((a, b) => a.seat - b.seat);
+    log(st, `擲骰結果：${order.map(p => `${p.name} ${st.dice[p.pid][0] + st.dice[p.pid][1]} 點`).join('、')}`);
+    log(st, `由 ${order[0].name} 先喊，請各自選擇手球`);
+  }
+
+  function startSet(st) {
+    st.setNo += 1;
+    st.phase = 'dice';
+    st.hands = {}; st.retired = {};
+    st.lastCall = null; st.lastCallFor = {}; st.callsSinceJudge = 0; st.locked = {}; st.callHist = [];
+    rollOrder(st);
+    st.starterSeat = 0; st.turnSeat = 0; st.lastJudge = null;
+    log(st, `── 第 ${st.setNo} 局開始，擲骰子決定座位與先後 ──`);
+  }
+
+  function checkHand(c) {
+    if (!Array.isArray(c) || c.length !== NF) fail('手球資料錯誤');
+    let sum = 0;
+    for (const x of c) {
+      if (!Number.isInteger(x) || x < 0) fail('手球資料錯誤');
+      if (x > RULES.maxSame) fail(`同一種水果最多 ${RULES.maxSame} 顆`);
+      sum += x;
+    }
+    if (sum !== RULES.handSize) fail(`手球必須剛好 ${RULES.handSize} 顆`);
+  }
+
+  function submitHand(st, pid, counts) {
+    if (st.phase !== 'pick') fail('現在不是選手球的時間');
+    const p = byPid(st, pid); if (!p) fail('你不在這場遊戲中');
+    if (st.hands[pid]) fail('你已經送出手球了');
+    checkHand(counts);
+    st.hands[pid] = counts.slice();
+    log(st, `${p.name} 已放入手球`);
+    if (st.players.every(q => st.hands[q.pid])) {
+      st.phase = 'play';
+      log(st, `全員到齊！由 ${bySeat(st, st.turnSeat).name} 先喊`);
+    }
+  }
+
+  const basketCount = (st, fi) => st.players.reduce((s, p) => s + (st.hands[p.pid] ? st.hands[p.pid][fi] : 0), 0);
+  const isActive = (st, p) => !st.retired[p.pid];
+  function nextActiveSeat(st, seat) {
+    for (let i = 1; i <= RULES.players; i++) {
+      const s = (seat + i) % RULES.players;
+      if (isActive(st, bySeat(st, s))) return s;
+    }
+    return seat;
+  }
+  const minCall = (st, fi) => (st.lastCallFor[fi] || 0) + 1;
+  const mustJudge = st => !!st.lastCall && st.callsSinceJudge >= RULES.maxCalls;
+
+  function requireTurn(st, pid) {
+    if (st.phase !== 'play') fail('現在不能行動');
+    const p = byPid(st, pid); if (!p) fail('你不在這場遊戲中');
+    if (st.retired[pid]) fail('你已經退場了');
+    if (p.seat !== st.turnSeat) fail('還沒輪到你');
+    return p;
+  }
+
+  function call(st, pid, fi, n) {
+    const p = requireTurn(st, pid);
+    if (mustJudge(st)) fail(`已經喊滿 ${RULES.maxCalls} 次，這次必須審判`);
+    if (!Number.isInteger(fi) || fi < 0 || fi >= NF) fail('請先選一種水果');
+    if (st.locked[fi] !== undefined) fail(`${FRUITS[fi].name} 本局已經審判過，不能再喊`);
+    if (!Number.isInteger(n) || n < minCall(st, fi)) fail(`${FRUITS[fi].name} 至少要喊 ${minCall(st, fi)} 顆`);
+    if (n > TOTAL) fail(`籃子裡只有 ${TOTAL} 顆球`);
+    st.lastCall = { seat: p.seat, pid, fi, n };
+    st.lastCallFor[fi] = n;
+    st.callsSinceJudge += 1;
+    st.callHist.push({ pid, fi, n });
+    log(st, `${p.name}：「${FRUITS[fi].name} 至少 ${n} 顆」`);
+    st.turnSeat = nextActiveSeat(st, p.seat);
+  }
+
+  function judge(st, pid) {
+    const p = requireTurn(st, pid);
+    const lc = st.lastCall; if (!lc) fail('還沒有人喊數，不能審判');
+    const caller = byPid(st, lc.pid);
+    const actual = basketCount(st, lc.fi);
+    const success = actual < lc.n;          // 實際數量不到喊的數量 → 審判成功
+    const pts = FRUITS[lc.fi].pts;
+    const winner = success ? p : caller;
+    const loser = success ? caller : p;
+    winner.score += pts; loser.score -= pts;
+    st.retired[loser.pid] = true;
+    st.locked[lc.fi] = actual;
+    st.judgeSeq += 1;
+    st.lastJudge = { seq: st.judgeSeq, judgerPid: p.pid, callerPid: caller.pid, fi: lc.fi, n: lc.n,
+      actual, success, pts, winnerPid: winner.pid, loserPid: loser.pid };
+    log(st, `${p.name} 審判 ${caller.name} → ${FRUITS[lc.fi].name} 實際 ${actual} 顆，審判${success ? '成功' : '失敗'}！` +
+      `${winner.name} +${pts}，${loser.name} −${pts} 並退場`);
+    st.lastCall = null; st.lastCallFor = {}; st.callsSinceJudge = 0; st.callHist = [];
+
+    if (winner.score >= RULES.winScore) {
+      st.phase = 'over'; st.winnerPid = winner.pid; st.winnerTeam = winner.team;
+      log(st, `★ ${winner.name} 達到 ${winner.score} 分，遊戲結束！`);
+      return;
+    }
+    if (st.players.filter(q => isActive(st, q)).length <= 1) {
+      st.phase = 'setEnd';
+      log(st, `── 第 ${st.setNo} 局結束 ──`);
+      return;
+    }
+    st.turnSeat = winner.seat;   // 審判的贏家接著喊
+  }
+
+  function nextSet(st) {
+    if (st.phase !== 'setEnd') fail('這一局還沒結束');
+    startSet(st);
+  }
+
+  function view(st, pid) {
+    const reveal = st.phase === 'setEnd' || st.phase === 'over';
+    return {
+      phase: st.phase, mode: st.mode, setNo: st.setNo, turnSeat: st.turnSeat,
+      players: st.players.slice().sort((a, b) => a.seat - b.seat).map(p => ({
+        pid: p.pid, name: p.name, seat: p.seat, slot: p.slot, team: p.team, score: p.score, dice: st.dice[p.pid],
+        retired: !!st.retired[p.pid], picked: !!st.hands[p.pid],
+        hand: (reveal || st.retired[p.pid] || p.pid === pid) ? (st.hands[p.pid] || null) : null,
+      })),
+      basket: reveal ? FRUITS.map((_, i) => basketCount(st, i)) : null,
+      lastCall: st.lastCall, lastCallFor: st.lastCallFor, callsSinceJudge: st.callsSinceJudge, calls: st.callHist.slice(),
+      locked: st.locked, lastJudge: st.lastJudge, mustJudge: mustJudge(st),
+      log: st.log.slice(-80), winnerPid: st.winnerPid, winnerTeam: st.winnerTeam,
+    };
+  }
+
+  /* ---------- NPC ---------- */
+  // 所有合法手球組合（5 顆、同種最多 3 顆）
+  const HANDS = (() => {
+    const out = [];
+    const rec = (i, left, cur) => {
+      if (i === NF - 1) { if (left <= RULES.maxSame) out.push([...cur, left]); return; }
+      for (let c = 0; c <= Math.min(RULES.maxSame, left); c++) rec(i + 1, left - c, [...cur, c]);
+    };
+    rec(0, RULES.handSize, []);
+    return out;
+  })();
+  function randomHand(rng) { rng = rng || Math.random; return HANDS[Math.floor(rng() * HANDS.length)].slice(); }
+
+  // 難度：samples=模擬次數、evid=多相信別人喊的數字、useLocked=利用已審判結果、noise=判斷誤差、bluff=虛張聲勢機率、margin=審判猶豫程度
+  const LEVELS = {
+    easy:   { label: '簡單', samples: 120, evid: 0,    useLocked: false, noise: 0.28, bluff: 0.25, margin: 0.2 },
+    normal: { label: '普通', samples: 300, evid: 0.2,  useLocked: true,  noise: 0.14, bluff: 0.15, margin: 0.1 },
+    hard:   { label: '困難', samples: 700, evid: 0.7,  useLocked: true,  noise: 0,    bluff: 0.08, margin: 0 },
+  };
+
+  // NPC 只看 view（自己的手球＋公開資訊），不偷看別人的手球
+  function npcDecide(v, myPid, level, rng) {
+    rng = rng || Math.random;
+    const L = LEVELS[level] || LEVELS.normal;
+    if (v.mustJudge) return { t: 'judge' };
+    const known = Array(NF).fill(0), unknown = [];
+    for (const p of v.players) {
+      if (p.hand) p.hand.forEach((c, i) => { known[i] += c; });
+      else unknown.push(p.pid);
+    }
+    const lockedKeys = Object.keys(v.locked || {});
+    function sample(useLocked) {
+      const out = [];
+      let tries = 0;
+      while (out.length < L.samples && tries < L.samples * 30) {
+        tries++;
+        const tot = known.slice(), hs = {};
+        for (const pid of unknown) { const h = HANDS[Math.floor(rng() * HANDS.length)]; hs[pid] = h; h.forEach((c, i) => { tot[i] += c; }); }
+        if (useLocked && lockedKeys.some(k => tot[k] !== v.locked[k])) continue;
+        let w = 1;
+        if (L.evid) for (const c of (v.calls || [])) if (hs[c.pid]) w *= 1 + L.evid * hs[c.pid][c.fi];
+        out.push({ tot, w });
+      }
+      return out;
+    }
+    let samples = sample(L.useLocked);
+    if (!samples.length) samples = sample(false);
+    const P = (fi, n) => {
+      let a = 0, b = 0;
+      for (const s of samples) { b += s.w; if (s.tot[fi] >= n) a += s.w; }
+      let p = b ? a / b : 0.5;
+      if (L.noise) p += (rng() * 2 - 1) * L.noise;
+      return Math.max(0, Math.min(1, p));
+    };
+
+    const cands = [];
+    for (let fi = 0; fi < NF; fi++) {
+      if (v.locked && v.locked[fi] !== undefined) continue;
+      const mn = ((v.lastCallFor && v.lastCallFor[fi]) || 0) + 1;
+      for (let n = mn; n <= Math.min(mn + 2, TOTAL); n++) {
+        const q = P(fi, n);
+        cands.push({ fi, n, q, score: q + (q > 0.7 ? 0.015 * FRUITS[fi].pts : 0) - (n - mn) * 0.02 });
+      }
+    }
+    const lc = v.lastCall;
+    if (!cands.length) return lc ? { t: 'judge' } : null;
+    cands.sort((a, b) => b.score - a.score);
+    let pick = cands[0];
+    if (rng() < L.bluff) {
+      const pool = cands.filter(c => c.q > 0.3 && c.q < 0.65);
+      if (pool.length) pick = pool[Math.floor(rng() * pool.length)];
+    }
+    if (lc) {
+      const pFalse = 1 - P(lc.fi, lc.n);
+      if (pFalse > pick.q + L.margin * (rng() * 2 - 1)) return { t: 'judge' };
+    }
+    return { t: 'call', fi: pick.fi, n: pick.n };
+  }
+
+  return { FRUITS, RULES, TOTAL, LEVELS, finishDice, newGame, submitHand, call, judge, nextSet, view, basketCount, randomHand, npcDecide };
+})();
+if (typeof module !== 'undefined') module.exports = Engine;
+</script>
+
+<!-- ================= 連線與畫面 ================= -->
+<script>
+(() => {
+const E = Engine, FR = E.FRUITS, R = E.RULES;
+
+/* ▼▼ 水果圖片：預設使用內建的向量圖；想換成自己的圖，在引號裡填入圖片網址或檔名（例如 'img/apple.png'） ▼▼ */
+const FRUIT_IMG = { fig: '', zuc: '', man: '', pear: '', apple: '' };
+/* ▲▲ ------------------------------------------------------------------------ ▲▲ */
+
+const PEER_PREFIX = 'basketfruits-acma-v1-';
+const LOCAL = new URLSearchParams(location.search).has('local');   // ?local → 同一台電腦多分頁測試
+
+const ss = { get(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } },
+             set(k, v) { try { sessionStorage.setItem(k, v); } catch (e) {} } };
+const ls = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+             set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
+function rid(n) { const a = 'abcdefghjkmnpqrstuvwxyz23456789'; let s = ''; for (let i = 0; i < n; i++) s += a[Math.floor(Math.random() * a.length)]; return s; }
+const myPid = ss.get('bf_pid') || rid(10); ss.set('bf_pid', myPid);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+const S = {
+  name: ls.get('bf_name') || '', status: '', isHost: false, code: '', room: null, lost: false,
+  pick: [0, 0, 0, 0, 0], pickSet: 0, selFruit: null, selN: 1, judgeArm: 0, shownJudge: 0, overlay: null,
+};
+let net = null, host = null, helloTimer = null;
+
+/* ---------------- 傳輸層 ---------------- */
+function makeHostTransport(code, onMsg, onReady, onError) {
+  if (LOCAL) {
+    const bc = new BroadcastChannel('bf-' + code);
+    bc.onmessage = e => { const d = e.data; if (d && d.dir === 'c2h') onMsg(d.cid, d.msg); };
+    setTimeout(onReady, 0);
+    return { send(cid, msg) { bc.postMessage({ dir: 'h2c', cid, msg }); }, close() { bc.close(); } };
+  }
+  if (typeof Peer === 'undefined') { setTimeout(() => onError({ type: 'peerjs-not-loaded' }), 0); return { send() {}, close() {} }; }
+  const peer = new Peer(PEER_PREFIX + code);
+  const conns = {};
+  peer.on('open', () => onReady());
+  peer.on('connection', conn => {
+    const cid = conn.connectionId || (conn.peer + rid(4));
+    conns[cid] = conn;
+    conn.on('data', m => onMsg(cid, m));
+    conn.on('close', () => { delete conns[cid]; onMsg(cid, { t: '_close' }); });
+    conn.on('error', () => {});
+  });
+  peer.on('disconnected', () => { try { if (!peer.destroyed) peer.reconnect(); } catch (e) {} });
+  peer.on('error', err => onError(err));
+  return {
+    send(cid, msg) { const c = conns[cid]; if (c && c.open) c.send(msg); },
+    close() { try { peer.destroy(); } catch (e) {} },
+  };
+}
+
+function makeClientTransport(code, onMsg, onOpen, onError, onClose) {
+  if (LOCAL) {
+    const cid = rid(8), bc = new BroadcastChannel('bf-' + code);
+    bc.onmessage = e => { const d = e.data; if (d && d.dir === 'h2c' && d.cid === cid) onMsg(d.msg); };
+    setTimeout(onOpen, 0);
+    return { send(msg) { bc.postMessage({ dir: 'c2h', cid, msg }); }, close() { bc.close(); } };
+  }
+  if (typeof Peer === 'undefined') { setTimeout(() => onError({ type: 'peerjs-not-loaded' }), 0); return { send() {}, close() {} }; }
+  const peer = new Peer();
+  let conn = null;
+  peer.on('open', () => {
+    conn = peer.connect(PEER_PREFIX + code, { reliable: true });
+    conn.on('open', onOpen);
+    conn.on('data', onMsg);
+    conn.on('close', onClose);
+    conn.on('error', () => {});
+  });
+  peer.on('error', err => onError(err));
+  return {
+    send(msg) { if (conn && conn.open) conn.send(msg); },
+    close() { try { peer.destroy(); } catch (e) {} },
+  };
+}
+
+/* ---------------- 房主：房間管理 ---------------- */
+function createRoom(code, transport) {
+  const Rm = { code, mode: 'ffa', seats: [null, null, null, null], members: {}, hostPid: myPid, game: null, gid: 0 };
+  const isNpc = pid => !!(Rm.members[pid] && Rm.members[pid].npc);
+  let npcKey = null, npcTimer = null;
+
+  // 房主平板替 NPC 行動
+  function scheduleNpc() {
+    const g = Rm.game;
+    if (!g) { clearTimeout(npcTimer); npcKey = null; return; }
+    if (g.phase === 'dice') {   // 擲骰動畫 1.5 秒＋看結果約 3.3 秒後，進入選手球
+      const key = Rm.gid + '-dice-' + g.setNo;
+      if (npcKey === key) return;
+      npcKey = key;
+      setTimeout(() => { if (Rm.game === g && g.phase === 'dice') { E.finishDice(g); broadcast(); } }, 4800);
+      return;
+    }
+    if (g.phase === 'pick') {
+      const pending = g.players.filter(p => isNpc(p.pid) && !g.hands[p.pid]);
+      const key = Rm.gid + '-pick-' + g.setNo;
+      if (!pending.length || npcKey === key) return;
+      npcKey = key;
+      pending.forEach(p => setTimeout(() => {
+        if (Rm.game !== g || g.phase !== 'pick' || g.hands[p.pid]) return;
+        try { E.submitHand(g, p.pid, E.randomHand()); } catch (e) { console.error(e); }
+        broadcast();
+      }, 700 + Math.random() * 1500));
+      return;
+    }
+    if (g.phase !== 'play') return;
+    const tp = g.players.find(p => p.seat === g.turnSeat);
+    if (!tp || !isNpc(tp.pid)) return;
+    const stamp = () => [Rm.gid, g.setNo, g.judgeSeq, g.callsSinceJudge, g.turnSeat].join('-');
+    const key = stamp();
+    if (npcKey === key) return;
+    npcKey = key;
+    const afterJudge = g.callsSinceJudge === 0 && g.lastJudge ? 4500 : 0;   // 讓真人先看完審判結果
+    clearTimeout(npcTimer);
+    npcTimer = setTimeout(() => {
+      if (Rm.game !== g || stamp() !== key) return;
+      const mem = Rm.members[tp.pid];
+      try {
+        const d = E.npcDecide(E.view(g, tp.pid), tp.pid, mem && mem.level);
+        if (d && d.t === 'call') E.call(g, tp.pid, d.fi, d.n); else E.judge(g, tp.pid);
+      } catch (e) { console.error(e); try { E.judge(g, tp.pid); } catch (e2) {} }
+      broadcast();
+    }, afterJudge + 1500 + Math.random() * 1500);
+  }
+  const cidOf = {}, pidOf = {};
+  const uerr = m => { const e = new Error(m); e.userFacing = true; return e; };
+
+  function rawSend(cid, msg) { if (cid === 'self') onServerMessage(msg); else transport.send(cid, msg); }
+  function sendTo(pid, msg) { const cid = cidOf[pid]; if (cid) rawSend(cid, msg); }
+  function roomView(pid) {
+    return {
+      code: Rm.code, mode: Rm.mode, hostPid: Rm.hostPid,
+      seats: Rm.seats.map(sp => {
+        if (!sp) return null;
+        const m = Rm.members[sp] || {};
+        return { pid: sp, name: m.name || '?', connected: !!m.connected, npc: !!m.npc, level: m.level || null };
+      }),
+      watchers: Object.keys(Rm.members).filter(p => !Rm.seats.includes(p) && Rm.members[p].connected && !Rm.members[p].npc).map(p => Rm.members[p].name),
+      game: Rm.game ? E.view(Rm.game, pid) : null,
+    };
+  }
+  function broadcast() {
+    for (const pid in Rm.members) if (Rm.members[pid].connected && !Rm.members[pid].npc) sendTo(pid, { t: 'state', data: roomView(pid) });
+    scheduleNpc();
+  }
+
+  function handle(cid, msg) {
+    if (!msg || typeof msg !== 'object') return;
+    let pid = pidOf[cid];
+    try {
+      if (msg.t === 'hello') {
+        pid = String(msg.pid || '').slice(0, 24);
+        const name = String(msg.name || '').trim().slice(0, 12) || '玩家';
+        if (!pid) return;
+        if (Rm.game && !Rm.seats.includes(pid)) { rawSend(cid, { t: 'err', msg: '這個房間的遊戲已經開始，無法加入', fatal: true }); return; }
+        const old = cidOf[pid]; if (old && old !== cid) delete pidOf[old];
+        cidOf[pid] = cid; pidOf[cid] = pid;
+        Rm.members[pid] = { name, connected: true };
+        if (Rm.game) { const p = Rm.game.players.find(q => q.pid === pid); if (p) p.name = name; }
+      } else if (msg.t === '_close') {
+        if (pid && cidOf[pid] === cid && Rm.members[pid]) Rm.members[pid].connected = false;
+        delete pidOf[cid];
+      } else {
+        if (!pid) return;
+        const isHost = pid === Rm.hostPid;
+        const needGame = () => { if (!Rm.game) throw uerr('遊戲還沒開始'); };
+        switch (msg.t) {
+          case 'sit': {
+            if (Rm.game) throw uerr('遊戲已經開始');
+            const s = msg.seat | 0; if (s < 0 || s > 3) return;
+            if (Rm.seats[s] && Rm.seats[s] !== pid) throw uerr('這個位置已經有人了');
+            Rm.seats = Rm.seats.map(x => x === pid ? null : x); Rm.seats[s] = pid; break;
+          }
+          case 'stand': if (Rm.game) return; Rm.seats = Rm.seats.map(x => x === pid ? null : x); break;
+          case 'kick': {
+            if (!isHost || Rm.game) return;
+            const s = msg.seat | 0, who = Rm.seats[s];
+            Rm.seats[s] = null;
+            if (who && isNpc(who)) delete Rm.members[who];
+            break;
+          }
+          case 'addNpc': {
+            if (!isHost || Rm.game) return;
+            const s = msg.seat | 0; if (s < 0 || s > 3) return;
+            if (Rm.seats[s]) throw uerr('這個位置已經有人了');
+            const level = E.LEVELS[msg.level] ? msg.level : 'normal';
+            const used = Object.values(Rm.members).filter(m => m.npc).map(m => m.num);
+            let num = 1; while (used.includes(num)) num++;
+            const npid = 'npc-' + rid(6);
+            Rm.members[npid] = { name: 'NPC' + num, num, connected: true, npc: true, level };
+            Rm.seats[s] = npid;
+            break;
+          }
+          case 'mode': if (!isHost || Rm.game) return; Rm.mode = msg.mode === 'team' ? 'team' : 'ffa'; break;
+          case 'start':
+            if (!isHost || Rm.game) return;
+            if (Rm.seats.some(x => !x)) throw uerr('4 個位置都有人才能開始');
+            Rm.game = E.newGame(Rm.mode, Rm.seats.map((p, i) => ({ pid: p, name: Rm.members[p].name, slot: i, team: i < 2 ? 'A' : 'B' })));
+            Rm.gid += 1;
+            break;
+          case 'hand': needGame(); E.submitHand(Rm.game, pid, msg.counts); break;
+          case 'call': needGame(); E.call(Rm.game, pid, msg.fi, msg.n); break;
+          case 'judge': needGame(); E.judge(Rm.game, pid); break;
+          case 'nextSet': if (!isHost) return; needGame(); E.nextSet(Rm.game); break;
+          case 'lobby': if (!isHost) return; Rm.game = null; break;
+          default: return;
+        }
+      }
+    } catch (e) {
+      if (e.userFacing) { if (pid && cidOf[pid]) sendTo(pid, { t: 'err', msg: e.message }); else rawSend(cid, { t: 'err', msg: e.message }); }
+      else console.error(e);
+      return;
+    }
+    broadcast();
+  }
+  return { handle, Rm };
+}
+
+/* ---------------- 共用：收發 ---------------- */
+function onServerMessage(msg) {
+  if (!msg) return;
+  if (msg.t === 'state') {
+    clearTimeout(helloTimer);
+    const prev = S.room && S.room.game;
+    S.room = msg.data; S.lost = false; S.status = '';
+    const g = S.room.game;
+    if (g) {
+      if (g.setNo !== S.pickSet) { S.pickSet = g.setNo; S.pick = [0, 0, 0, 0, 0]; S.selFruit = null; S.reveal = null; S.overlay = null; }
+      if (g.lastJudge && g.lastJudge.seq > S.shownJudge) {
+        // 先在桌面中央翻開球，2.3 秒後再跳出結果視窗
+        const j = g.lastJudge;
+        S.shownJudge = j.seq; S.reveal = j; S.overlay = null;
+        clearTimeout(S.revealTimer);
+        S.revealTimer = setTimeout(() => { if (S.reveal === j) { S.overlay = j; render(); } }, 2300);
+      }
+      if (!prev) requestWakeLock();
+    }
+    render();
+  } else if (msg.t === 'err') {
+    toast(msg.msg);
+    if (msg.fatal) leave();
+  }
+}
+function send(msg) { if (S.isHost && host) host.handle('self', msg); else if (net) net.send(msg); }
+
+function startHost() {
+  const code = String(Math.floor(1000 + Math.random() * 9000));
+  S.status = '建立房間中…'; render();
+  clearTimeout(helloTimer);
+  helloTimer = setTimeout(() => {   // 10 秒連不上就放棄，不再無限等待
+    if (S.isHost) return;
+    try { t.close(); } catch (e) {}
+    net = null; host = null; S.status = '';
+    toast('10 秒內連不上配對伺服器。請用 Safari 或 Chrome 打開，並確認網路沒有擋連線');
+    render();
+  }, 10000);
+  const t = makeHostTransport(code,
+    (cid, msg) => host && host.handle(cid, msg),
+    () => { clearTimeout(helloTimer); S.isHost = true; S.code = code; host.handle('self', { t: 'hello', pid: myPid, name: S.name }); },
+    err => {
+      if (err && err.type === 'unavailable-id') { clearTimeout(helloTimer); t.close(); startHost(); return; }
+      clearTimeout(helloTimer); try { t.close(); } catch (e) {}
+      net = null; host = null; S.status = ''; toast(errText(err)); render();
+    });
+  net = t; host = createRoom(code, t);
+}
+
+function joinRoom(code) {
+  if (net) { try { net.close(); } catch (e) {} }
+  S.status = '連線中…'; render();
+  clearTimeout(helloTimer);
+  helloTimer = setTimeout(() => {   // 10 秒連不上就放棄
+    if (S.room) return;
+    try { net && net.close(); } catch (e) {}
+    net = null; S.status = '';
+    toast('10 秒內連不上。請確認房號正確、房主的頁面還開著，並用 Safari 或 Chrome 打開');
+    render();
+  }, 10000);
+  net = makeClientTransport(code, onServerMessage,
+    () => {
+      S.code = code; net.send({ t: 'hello', pid: myPid, name: S.name });
+      clearTimeout(helloTimer);
+      helloTimer = setTimeout(() => { if (!S.room) { S.status = ''; toast('找不到這個房間，請確認房號'); render(); } }, 6000);
+    },
+    err => { S.status = ''; toast(errText(err)); render(); },
+    () => { S.lost = true; toast('和房主的連線中斷了'); render(); });
+}
+
+function errText(err) {
+  const t = err && err.type;
+  if (t === 'peer-unavailable') return '找不到這個房間，請確認房號';
+  if (t === 'peerjs-not-loaded') return '連線元件載入失敗，請確認有連上網路後重新整理';
+  if (t === 'network' || t === 'server-error' || t === 'socket-error') return '連不上配對伺服器，可能是網路擋住了';
+  return '連線失敗（' + (t || err) + '）';
+}
+
+function leave() {
+  try { net && net.close(); } catch (e) {}
+  net = null; host = null; S.isHost = false; S.room = null; S.code = ''; S.lost = false; S.status = ''; S.overlay = null;
+  render();
+}
+
+let wakeLock = null;
+async function requestWakeLock() { try { if (navigator.wakeLock && !wakeLock) wakeLock = await navigator.wakeLock.request('screen'); } catch (e) {} }
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && S.room && S.room.game) { wakeLock = null; requestWakeLock(); } });
+window.addEventListener('beforeunload', e => { if (S.isHost && S.room) { e.preventDefault(); e.returnValue = ''; } });
+
+let toastTimer = null;
+function toast(m) {
+  let el = document.querySelector('.toast');
+  if (!el) { el = document.createElement('div'); el.className = 'toast'; document.body.appendChild(el); }
+  el.textContent = m; clearTimeout(toastTimer); toastTimer = setTimeout(() => el.remove(), 2800);
+}
+
+/* ---------------- 畫面 ---------------- */
+const app = document.getElementById('app');
+/* 原創向量圖：空白球、五種水果 */
+const BALL = '<circle cx="50" cy="50" r="46" fill="url(#gBall)" stroke="#00000040" stroke-width="2"/><path d="M8 52 Q50 66 92 52" fill="none" stroke="#00000018" stroke-width="2"/><ellipse cx="35" cy="30" rx="13" ry="8" fill="#ffffffb0"/>';
+const FRUIT_ART = [
+  // 無花果
+  '<path d="M50 20 C55 20 57 27 59 32 C73 39 78 57 72 69 C66 81 34 81 28 69 C22 57 27 39 41 32 C43 27 45 20 50 20Z" fill="url(#gFig)"/><path d="M48 12 h4 v9 h-4z" fill="#6b4b2a"/><circle cx="50" cy="76" r="3" fill="#3a1640"/><ellipse cx="40" cy="48" rx="5" ry="9" fill="#ffffff40"/>',
+  // 櫛瓜
+  '<g transform="rotate(-35 50 50)"><rect x="16" y="38" width="64" height="24" rx="12" fill="url(#gZuc)"/><path d="M24 45 H72 M22 50 H76 M24 55 H72" stroke="#b9e89a66" stroke-width="2" fill="none"/><rect x="78" y="44" width="10" height="12" rx="3" fill="#a3925a"/></g>',
+  // 橘子
+  '<ellipse cx="50" cy="55" rx="31" ry="28" fill="url(#gMan)"/><g fill="#00000018"><circle cx="40" cy="62" r="1.6"/><circle cx="58" cy="66" r="1.6"/><circle cx="64" cy="52" r="1.6"/><circle cx="48" cy="72" r="1.6"/><circle cx="34" cy="50" r="1.6"/></g><path d="M50 29 C57 18 70 17 75 21 C69 30 59 33 50 29Z" fill="#4a9a3a"/><circle cx="50" cy="29" r="3.5" fill="#5d7a2a"/><ellipse cx="38" cy="44" rx="7" ry="5" fill="#ffffff50"/>',
+  // 梨子
+  '<path d="M50 18 C58 18 60 29 60 36 C72 44 78 58 74 70 C70 84 30 84 26 70 C22 58 28 44 40 36 C40 29 42 18 50 18Z" fill="url(#gPear)"/><path d="M50 20 Q51 11 56 7" stroke="#6b4b2a" stroke-width="3.5" fill="none" stroke-linecap="round"/><path d="M53 15 C60 7 70 8 72 11 C66 18 58 19 53 15Z" fill="#4a9a3a"/><ellipse cx="38" cy="58" rx="5" ry="9" fill="#ffffff45"/>',
+  // 蘋果
+  '<path d="M50 31 C40 22 21 25 20 45 C19 65 33 84 44 82 C47 81 53 81 56 82 C67 84 81 65 80 45 C79 25 60 22 50 31Z" fill="url(#gApple)"/><path d="M50 31 Q50 20 55 13" stroke="#6b4b2a" stroke-width="3.5" fill="none" stroke-linecap="round"/><path d="M54 22 C61 12 72 12 75 16 C69 24 60 26 54 22Z" fill="#4a9a3a"/><ellipse cx="35" cy="46" rx="6" ry="10" fill="#ffffff55"/>',
+];
+const blankBallSvg = () => `<svg viewBox="0 0 100 100">${BALL}</svg>`;
+const fruitBallSvg = fi => `<svg viewBox="0 0 100 100">${BALL}<g transform="translate(17 17) scale(.66)">${FRUIT_ART[fi]}</g></svg>`;
+function tok(fi, cls) {
+  const f = FR[fi], img = FRUIT_IMG[f.id];
+  return `<span class="ph img ${cls || ''}" title="${esc(f.name)}">${img ? `<img src="${esc(img)}" alt="${esc(f.name)}">` : fruitBallSvg(fi)}</span>`;
+}
+function handHtml(h, cls) {
+  if (!h) return '';
+  let out = '';
+  h.forEach((c, fi) => { for (let i = 0; i < c; i++) out += tok(fi, cls); });
+  return out;
+}
+const slotOf = pid => S.room.seats.find(x => x && x.pid === pid);
+const npcTag = s => `<span class="tag">NPC · ${esc((E.LEVELS[s.level] || E.LEVELS.normal).label)}</span>`;
+const teamTag = t => t ? `<span class="tag ${t}">${t} 隊</span>` : '';
+const pname = (g, pid) => { const p = g.players.find(q => q.pid === pid); return p ? esc(p.name) : '?'; };
+
+function render() {
+  if (!S.room) app.innerHTML = homeHtml();
+  else if (!S.room.game) app.innerHTML = lobbyHtml();
+  else app.innerHTML = gameHtml();
+  if (S.overlay && S.room && S.room.game) app.insertAdjacentHTML('beforeend', overlayHtml(S.overlay));
+  const h = app.querySelector('.hist'); if (h) h.scrollTop = h.scrollHeight;
+}
+
+function homeHtml() {
+  return `
+  <h1>籠球果實</h1><div class="sub">Basket Fruits · 平板連線版${LOCAL ? '（本機測試模式）' : ''}</div>
+  <div class="card">
+    <label>你的名字</label>
+    <input id="name" maxlength="12" value="${esc(S.name)}" placeholder="輸入暱稱">
+    <div class="row" style="margin-top:14px">
+      <button class="primary grow" data-a="host" ${S.status ? 'disabled' : ''}>建立房間</button>
+    </div>
+    <label style="margin-top:16px">或輸入房號加入</label>
+    <div class="row">
+      <input id="code" class="grow" inputmode="numeric" maxlength="4" placeholder="4 位數房號" style="flex:1">
+      <button data-a="join" ${S.status ? 'disabled' : ''}>加入</button>
+    </div>
+    ${S.status ? `<p class="muted">${esc(S.status)}</p>` : ''}
+  </div>
+  <div class="card"><h2>規則摘要</h2>
+    <ul class="rules">
+      <li>每人從 5 種水果選 ${R.handSize} 顆手球（同種最多 ${R.maxSame} 顆），全部放進中央籃子，共 ${E.TOTAL} 顆。</li>
+      <li>輪到你時，指定一種水果，喊「籃子裡至少有 N 顆」。同一種水果每次都要喊得比上次多。</li>
+      <li>或者對上一個人的喊數發動<b>審判</b>：打開籃子檢查。</li>
+      <li>審判正確：審判者 + 該水果分數，被審判者 − 該水果分數。審判錯誤則相反。輸的人公開手球並退場。</li>
+      <li>分數：${FR.map(f => `${f.name} ${f.pts}`).join('、')}。</li>
+      <li>喊滿 ${R.maxCalls} 次後，下一位必須審判。3 人退場時這一局結束，先拿到 ${R.winScore} 分的人獲勝。</li>
+    </ul>
+  </div>`;
+}
+
+function lobbyHtml() {
+  const r = S.room, amHost = r.hostPid === myPid, team = r.mode === 'team';
+  const full = r.seats.every(Boolean);
+  const seatHtml = r.seats.map((s, i) => {
+    const t = team ? (i < 2 ? 'A' : 'B') : null;
+    const head = `<div><b>${team ? `${t} 隊` : `玩家 ${i + 1}`}</b></div>`;
+    if (!s) return `<div class="seat">${head}<button class="small" data-a="sit" data-seat="${i}">${team ? `加入 ${t} 隊` : '加入'}</button>
+      ${amHost ? `<div class="row" style="gap:6px"><span class="muted" style="font-size:14px">加入 NPC：</span>${Object.keys(E.LEVELS).map(lv =>
+        `<button class="small" data-a="addNpc" data-seat="${i}" data-level="${lv}">${E.LEVELS[lv].label}</button>`).join('')}</div>` : ''}</div>`;
+    const me = s.pid === myPid;
+    return `<div class="seat ${me ? 'me' : ''}">${head}
+      <div class="big"><b>${esc(s.name)}</b> ${me ? '（你）' : ''} ${s.pid === r.hostPid ? '<span class="tag">房主</span>' : ''} ${s.npc ? npcTag(s) : ''} ${s.connected ? '' : '<span class="tag">斷線</span>'}</div>
+      ${me ? '<button class="small" data-a="stand">離開</button>' : (amHost ? `<button class="small" data-a="kick" data-seat="${i}">${s.npc ? '移除 NPC' : '請他離開'}</button>` : '')}
+    </div>`;
+  }).join('');
+  return `
+  <div class="row"><div class="grow"><h1>籠球果實</h1><div class="sub">等待玩家加入</div></div>
+    <button class="small" data-a="leave">離開</button></div>
+  <div class="card" style="text-align:center">
+    <div class="muted">房號（請其他平板輸入）</div><div class="code">${esc(r.code)}</div>
+  </div>
+  <div class="card"><h2>對戰模式</h2>
+    ${amHost ? `<div class="row">
+      <button class="grow ${!team ? 'sel' : ''}" data-a="mode" data-mode="ffa">4 人個人戰</button>
+      <button class="grow ${team ? 'sel' : ''}" data-a="mode" data-mode="team">2 對 2 組隊</button></div>`
+      : `<div class="big">${team ? '2 對 2 組隊' : '4 人個人戰'}</div>`}
+    <p class="muted" style="margin-bottom:0">${team ? '每隊 2 人，隊友固定坐對面。隊友各自計分，有人達到 ' + R.winScore + ' 分時，他的隊伍獲勝。' : '每個人各自計分，先達到 ' + R.winScore + ' 分的人獲勝。'}每局開始時擲骰子決定座位和先後。</p>
+  </div>
+  <div class="card"><h2>${team ? '選擇隊伍' : '玩家'}（座位與先後每局擲骰子決定）</h2><div class="seats">${seatHtml}</div>
+    ${r.watchers.length ? `<p class="muted">尚未入座：${r.watchers.map(esc).join('、')}</p>` : ''}
+  </div>
+  ${amHost ? `<button class="primary" style="width:100%" data-a="start" ${full ? '' : 'disabled'}>${full ? '開始遊戲' : '等待 4 位玩家入座…'}</button>`
+           : `<p class="muted" style="text-align:center">等待房主開始遊戲…</p>`}`;
+}
+
+function playersHtml(g) {
+  return `<div class="players">${g.players.map(p => {
+    let st = '';
+    if (g.phase === 'pick') st = p.picked ? '已放入手球' : '選擇中…';
+    else if (p.retired) st = '已退場';
+    else if (g.phase === 'play' && p.seat === g.turnSeat) st = '▶ 行動中';
+    const sv = slotOf(p.pid);
+    const conn = (sv && !sv.connected ? ' <span class="tag">斷線</span>' : '') + (sv && sv.npc ? ' ' + npcTag(sv) : '');
+    const showHand = p.hand && p.pid !== myPid;
+    return `<div class="pl ${p.pid === myPid ? 'me' : ''} ${g.phase === 'play' && p.seat === g.turnSeat && !p.retired ? 'turn' : ''} ${p.retired ? 'out' : ''}">
+      <div class="nm">${esc(p.name)}${p.pid === myPid ? '（你）' : ''}</div>
+      <div>${teamTag(p.team)} ${g.phase === 'dice' ? '' : `<span class="tag">${p.seat === 0 ? '先喊' : `第 ${p.seat + 1} 位`}</span>`}${conn}</div>
+      <div class="score">${p.score}</div>
+      <div class="st">${st}</div>
+      ${showHand ? `<div class="minihand">${handHtml(p.hand, 'xs')}</div>` : ''}
+    </div>`;
+  }).join('')}</div>`;
+}
+
+function gameHtml() {
+  const g = S.room.game, amHost = S.room.hostPid === myPid;
+  const me = g.players.find(p => p.pid === myPid);
+  const head = `<div class="row"><div class="grow"><h1>籠球果實</h1>
+    <div class="sub">第 ${g.setNo} 局 · ${g.mode === 'team' ? '2 對 2 組隊' : '4 人個人戰'} · 房號 ${esc(S.room.code)} · 先到 ${R.winScore} 分獲勝</div></div>
+    ${S.lost ? '<button class="danger small" data-a="reconnect">重新連線</button>' : ''}</div>`;
+  if (g.phase === 'play' || (S.reveal && (g.phase === 'setEnd' || g.phase === 'over'))) return head + tableHtml(g, me);
+  if (g.phase === 'dice') return head + diceHtml(g);
+  return head + playersHtml(g) + (g.phase === 'pick' ? pickHtml(g, me) : endHtml(g, amHost));
+}
+
+const PIPS = { 1: [[50, 50]], 2: [[28, 28], [72, 72]], 3: [[28, 28], [50, 50], [72, 72]], 4: [[28, 28], [72, 28], [28, 72], [72, 72]],
+  5: [[28, 28], [72, 28], [50, 50], [28, 72], [72, 72]], 6: [[28, 25], [72, 25], [28, 50], [72, 50], [28, 75], [72, 75]] };
+const dieSvg = v => `<svg viewBox="0 0 100 100" class="die"><rect x="5" y="5" width="90" height="90" rx="18" fill="#fbf7ec" stroke="#00000040" stroke-width="3"/>${
+  PIPS[v].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="${v === 1 ? 12 : 9}" fill="${v === 1 ? '#d33' : '#222'}"/>`).join('')}</svg>`;
+
+function diceHtml(g) {
+  if (S.diceSet !== g.setNo) {   // 每局第一次看到時播放 1.5 秒擲骰動畫
+    S.diceSet = g.setNo; S.diceUntil = Date.now() + 1500;
+    clearInterval(S.diceTimer);
+    S.diceTimer = setInterval(() => { if (Date.now() > S.diceUntil) clearInterval(S.diceTimer); render(); }, 110);
+  }
+  const rolling = Date.now() < S.diceUntil;
+  const rnd = () => 1 + Math.floor(Math.random() * 6);
+  const list = rolling ? g.players.slice().sort((a, b) => a.slot - b.slot) : g.players;   // 擲完後依名次排列
+  const rows = list.map(p => {
+    const d = rolling ? [rnd(), rnd()] : p.dice;
+    const rank = rolling ? '' : (p.seat === 0 ? '<b style="color:var(--accent)">第 1 位・先喊</b>' : `第 ${p.seat + 1} 位`);
+    return `<div class="dicerow ${p.pid === myPid ? 'me' : ''} ${rolling ? 'rolling' : ''}">
+      <div class="nm">${esc(p.name)}${p.pid === myPid ? '（你）' : ''} ${teamTag(p.team)}</div>
+      <div class="dice">${dieSvg(d[0])}${dieSvg(d[1])}</div>
+      <div class="tot">${rolling ? '…' : d[0] + d[1] + ' 點'}</div><div class="rk">${rank}</div></div>`;
+  }).join('');
+  return `<div class="card" style="text-align:center"><h2 style="font-size:22px">第 ${g.setNo} 局・擲骰子決定座位與先後</h2>
+    <p class="muted" style="margin:0">點數最高的人先喊，其他人依點數由高到低往左（下一家方向）坐${g.mode === 'team' ? '；隊友固定坐對面' : ''}</p></div>
+    <div class="card">${rows}</div>
+    ${rolling ? '' : '<p class="muted" style="text-align:center">馬上進入選手球…</p>'}`;
+}
+
+function pickHtml(g, me) {
+  if (!me) return `<div class="card">觀戰中…</div>`;
+  const mine = g.players.find(p => p.pid === myPid);
+  if (mine.picked) return `<div class="card"><h2>你的手球已放入籃子</h2><div class="hand">${handHtml(mine.hand)}</div>
+    <p class="muted">等待其他玩家…</p></div>`;
+  const total = S.pick.reduce((a, b) => a + b, 0);
+  return `<div class="card"><h2>選擇手球（${total} / ${R.handSize}）</h2>
+    <p class="muted" style="margin-top:0">同一種水果最多 ${R.maxSame} 顆。別讓其他人看到你的螢幕！</p>
+    <div class="pickgrid">${FR.map((f, i) => `<div>${tok(i)}<div><b>${esc(f.name)}</b></div><div class="pts">${f.pts} 分</div>
+      <div class="stepper"><button data-a="pdec" data-fi="${i}" ${S.pick[i] ? '' : 'disabled'}>−</button>
+      <span class="n">${S.pick[i]}</span>
+      <button data-a="pinc" data-fi="${i}" ${S.pick[i] < R.maxSame && total < R.handSize ? '' : 'disabled'}>＋</button></div></div>`).join('')}</div>
+    <button class="primary" style="width:100%;margin-top:14px" data-a="psubmit" ${total === R.handSize ? '' : 'disabled'}>放入籃子</button>
+  </div>`;
+}
+
+function minCall(g, fi) { return ((g.lastCallFor && g.lastCallFor[fi]) || 0) + 1; }
+
+const relOf = (seat, base) => (seat - base + 4) % 4;   // 0=自己(下) 1=下一家(左) 2=對家(上) 3=上一家(右)
+
+function plateHtml(g, p) {
+  if (!p) return '';
+  const sv = slotOf(p.pid);
+  const turn = g.phase === 'play' && !S.reveal && p.seat === g.turnSeat && !p.retired;
+  const st = p.retired ? '已退場' : (turn ? (p.pid === myPid ? '輪到你了' : '思考中…') : '');
+  const tags = teamTag(p.team) + (sv && sv.npc ? npcTag(sv) : '') + (sv && !sv.connected ? '<span class="tag">斷線</span>' : '');
+  const spread = p.hand && p.pid !== myPid ? `<div class="spread">${handHtml(p.hand, 'sm')}</div>` : '';
+  return `<div class="plate ${turn ? 'turn' : ''} ${p.retired ? 'out' : ''} ${p.pid === myPid ? 'mine' : ''}">
+      <div class="info"><div class="nm">${esc(p.name)}${p.pid === myPid ? '（你）' : ''}</div><div class="tags">${tags}<span class="st">${st}</span></div></div>
+      <div class="scorebox ${p.score < 0 ? 'neg' : ''}">${p.score}</div></div>${spread}`;
+}
+
+function feltHtml(g, base) {
+  const j = S.reveal, lc = g.lastCall;
+  // 20 顆球分成四段，每段 5 顆朝向一位玩家（下=你、左=下一家、上=對家、右=上一家）
+  const showAll = g.phase !== 'play';
+  const slots = [];
+  const centers = [Math.PI / 2, Math.PI, -Math.PI / 2, 0];
+  for (let r = 0; r < 4; r++) {
+    const p = g.players.find(q => relOf(q.seat, base) === r);
+    let known = null;
+    if (p && p.hand && (p.retired || showAll)) { known = []; p.hand.forEach((c, fi) => { for (let k = 0; k < c; k++) known.push(fi); }); }
+    for (let k = 0; k < R.handSize; k++) {
+      const ang = centers[r] + (k - 2) * (Math.PI * 2 / E.TOTAL);
+      slots.push({ x: 50 + 42 * Math.cos(ang), y: 50 + 42 * Math.sin(ang), fi: known ? known[k] : null, pid: p && p.pid });
+    }
+  }
+  S.flipSeen = S.flipSeen || {};
+  let balls = '', litN = 0;
+  let extra = j ? j.actual - slots.filter(s => s.fi === j.fi).length : 0;   // 審判水果中，還不知道在誰手上的顆數
+  for (const s of slots) {
+    const pos = `left:${s.x.toFixed(2)}%;top:${s.y.toFixed(2)}%;`;
+    if (j) {
+      let lit = s.fi === j.fi;
+      if (!lit && s.fi === null && extra > 0) { lit = true; extra--; }
+      balls += lit
+        ? `<span class="b lit" style="${pos}animation-delay:${(litN++ * 0.09).toFixed(2)}s">${fruitBallSvg(j.fi)}</span>`
+        : `<span class="b dim" style="${pos}">${blankBallSvg()}</span>`;
+    } else if (s.fi !== null) {
+      const key = g.setNo + ':' + s.pid;
+      const fresh = !S.flipSeen[key];
+      balls += `<span class="b shown ${fresh ? 'flipin' : ''}" style="${pos}">${fruitBallSvg(s.fi)}</span>`;
+    } else {
+      balls += `<span class="b" style="${pos}">${blankBallSvg()}</span>`;
+    }
+  }
+  if (!j) for (const s of slots) if (s.fi !== null) S.flipSeen[g.setNo + ':' + s.pid] = true;
+  let center;
+  if (j) center = `<div class="muted">${pname(g, j.judgerPid)} 發動審判！打開籃子…</div>
+      <span class="ph img callico">${fruitBallSvg(j.fi)}</span>
+      <div class="callbig">${esc(FR[j.fi].name)} 實際 <b>${j.actual}</b> 顆</div>
+      <div class="muted">${pname(g, j.callerPid)} 喊的是至少 ${j.n} 顆</div>`;
+  else if (lc) center = `<div class="muted">${pname(g, lc.pid)} 喊：</div>
+      <span class="ph img callico">${fruitBallSvg(lc.fi)}</span>
+      <div class="callbig">${esc(FR[lc.fi].name)} 至少 <b>${lc.n}</b> 顆</div>
+      <div class="muted">喊數 ${g.callsSinceJudge} / ${R.maxCalls}</div>`;
+  else center = `<div class="muted">籃子裡共有 ${E.TOTAL} 顆球</div><div class="callbig">等待第一個喊數</div>`;
+  const tp = g.players.find(p => p.seat === g.turnSeat);
+  const arrow = g.phase === 'play' && !j && tp ? `<div class="arrow a${relOf(tp.seat, base)}"></div>` : '';
+  return `<div class="felt">${arrow}<div class="ring">${balls}<div class="ringcenter">${center}</div></div></div>`;
+}
+
+function legendHtml(g) {
+  return `<div class="card legend" style="margin:0"><h2>水果分數</h2>${FR.map((f, i) => {
+    const locked = g.locked[i] !== undefined;
+    const st = locked ? `已審判：實際 ${g.locked[i]} 顆` : (g.lastCallFor[i] ? `目前喊到 ${g.lastCallFor[i]} 顆` : '');
+    return `<div class="lg">${tok(i, 'sm')}<span>${esc(f.name)}</span><b class="lgpts">${f.pts} 分</b><span class="lgst">${st}</span></div>`;
+  }).join('')}</div>`;
+}
+
+function logHtml(g) {
+  const lines = S.logOpen ? g.log : g.log.slice(-5);
+  return `<div class="card logbox" style="margin:0"><div class="row" style="justify-content:space-between"><h2 style="margin:0">紀錄</h2>
+    <button class="small" data-a="toggleLog">${S.logOpen ? '收合' : '展開'}</button></div>
+    <div class="hist ${S.logOpen ? 'open' : ''}" style="margin-top:6px">${lines.map(l => `<div>${esc(l)}</div>`).join('')}</div></div>`;
+}
+
+function actionHtml(g, me) {
+  if (g.phase !== 'play' || S.reveal) return '';
+  const turnP = g.players.find(p => p.seat === g.turnSeat);
+  if (me.retired) return `<p class="muted" style="text-align:center">你已退場，這一局剩下的時間請觀戰。</p>`;
+  if (turnP.pid !== myPid) return `<p class="muted" style="text-align:center">等待 ${esc(turnP.name)} 行動…</p>`;
+  const lc = g.lastCall;
+  if (S.selFruit !== null && g.locked[S.selFruit] !== undefined) S.selFruit = null;
+  const fi = S.selFruit;
+  const mn = fi === null ? 1 : minCall(g, fi);
+  if (S.selN < mn) S.selN = mn;
+  if (S.selN > E.TOTAL) S.selN = E.TOTAL;
+  const armed = Date.now() - S.judgeArm < 3000;
+  const judgeBtn = `<button class="danger" style="width:100%;margin-top:8px" data-a="judge" ${lc ? '' : 'disabled'}>
+    ${armed ? '再按一次確定審判！' : (lc ? `審判「${FR[lc.fi].name} 至少 ${lc.n} 顆」` : '審判（目前沒有可審判的喊數）')}</button>`;
+  if (g.mustJudge) return `<div class="notice">已經喊滿 ${R.maxCalls} 次，這次必須審判。</div>${judgeBtn}`;
+  return `<div class="compact" style="margin-top:10px">
+    <div class="fruitbtns">${FR.map((f, i) => `<button class="${fi === i ? 'sel' : ''}" data-a="sfruit" data-fi="${i}" ${g.locked[i] !== undefined ? 'disabled' : ''}>${tok(i, 'xs')}${esc(f.name)}</button>`).join('')}</div>
+    <div class="row" style="justify-content:center;margin-top:8px">
+      <span class="big">${fi === null ? '先選水果' : esc(FR[fi].name)}　至少</span>
+      <div class="stepper" style="margin:0"><button data-a="ndec" ${fi === null || S.selN <= mn ? 'disabled' : ''}>−</button>
+      <span class="n">${fi === null ? '–' : S.selN}</span>
+      <button data-a="ninc" ${fi === null || S.selN >= E.TOTAL ? 'disabled' : ''}>＋</button></div><span class="big">顆</span>
+    </div>
+    <button class="primary" style="width:100%;margin-top:8px" data-a="call" ${fi === null ? 'disabled' : ''}>喊數</button>
+    ${judgeBtn}</div>`;
+}
+
+function tableHtml(g, me) {
+  const base = me ? me.seat : 0;
+  const at = r => g.players.find(p => relOf(p.seat, base) === r);
+  const mine = me
+    ? `${plateHtml(g, me)}<div class="card" style="margin:8px 0 0"><div class="muted" style="font-size:13px;margin-bottom:4px">你的手球</div>
+        <div class="myhand">${handHtml(me.hand)}</div>${actionHtml(g, me)}</div>`
+    : `${plateHtml(g, at(0))}<p class="muted" style="text-align:center">觀戰中…</p>`;
+  return `<div class="tablewrap">
+    <div class="pos-top"><div class="dir">對家</div>${plateHtml(g, at(2))}</div>
+    <div class="pos-left"><div class="dir">◀ 下一家</div>${plateHtml(g, at(1))}</div>
+    <div class="pos-right"><div class="dir" style="text-align:right">上一家 ▶</div>${plateHtml(g, at(3))}</div>
+    <div class="centercol">${feltHtml(g, base)}</div>
+    <div class="bottomrow"><div>${logHtml(g)}</div><div>${mine}</div><div>${legendHtml(g)}</div></div>
+  </div>`;
+}
+
+function endHtml(g, amHost) {
+  const over = g.phase === 'over';
+  let title;
+  if (over) {
+    const w = g.players.find(p => p.pid === g.winnerPid);
+    title = g.mode === 'team' ? `${g.winnerTeam} 隊獲勝！（${esc(w.name)} 達到 ${w.score} 分）` : `${esc(w.name)} 獲勝！（${w.score} 分）`;
+  } else title = `第 ${g.setNo} 局結束`;
+  const basket = g.basket ? `<div class="basket">${FR.map((f, i) => `<div class="bk">${tok(i, 'sm')}<div class="pts">${f.name}</div><div class="cur"><b>${g.basket[i]}</b> 顆</div></div>`).join('')}</div>` : '';
+  const hands = g.players.map(p => `<div class="row" style="margin:6px 0"><b style="min-width:90px">${esc(p.name)}</b><div class="hand">${handHtml(p.hand, 'xs')}</div></div>`).join('');
+  const btn = amHost
+    ? (over ? `<button class="primary" style="width:100%" data-a="lobby">回到大廳（可重新開一場）</button>`
+            : `<button class="primary" style="width:100%" data-a="nextSet">開始下一局</button>`)
+    : `<p class="muted" style="text-align:center">等待房主${over ? '回到大廳' : '開始下一局'}…</p>`;
+  return `<div class="card" style="text-align:center"><div class="result" style="color:var(--accent)">${title}</div></div>
+    <div class="layout"><div><div class="card"><h2>籃子內容</h2>${basket}</div><div class="card"><h2>所有人的手球</h2>${hands}</div>${btn}</div>
+    <div><div class="card"><h2>紀錄</h2><div class="hist">${g.log.map(l => `<div>${esc(l)}</div>`).join('')}</div></div></div></div>`;
+}
+
+function overlayHtml(j) {
+  const g = S.room.game, f = FR[j.fi];
+  return `<div class="overlay"><div class="box">
+    <div class="muted">${pname(g, j.judgerPid)} 對 ${pname(g, j.callerPid)} 發動審判</div>
+    <div class="big" style="font-size:24px;margin:6px 0">「${esc(f.name)} 至少 ${j.n} 顆」</div>
+    <div>${tok(j.fi)}</div>
+    <div style="font-size:20px">打開籃子…實際有 <b style="font-size:30px">${j.actual}</b> 顆</div>
+    <div class="result" style="color:${j.success ? 'var(--good)' : 'var(--bad)'}">審判${j.success ? '成功' : '失敗'}！</div>
+    <div style="font-size:20px">${pname(g, j.winnerPid)} <b style="color:var(--good)">+${j.pts}</b>　${pname(g, j.loserPid)} <b style="color:var(--bad)">−${j.pts}</b></div>
+    <div class="muted">${pname(g, j.loserPid)} 公開手球並退場</div>
+    <button class="primary" style="margin-top:14px;min-width:180px" data-a="closeOverlay">繼續</button>
+  </div></div>`;
+}
+
+/* ---------------- 操作 ---------------- */
+app.addEventListener('input', e => { if (e.target.id === 'name') S.name = e.target.value; });
+app.addEventListener('click', e => {
+  const b = e.target.closest('[data-a]'); if (!b || b.disabled) return;
+  const a = b.dataset.a, d = b.dataset;
+  switch (a) {
+    case 'host': case 'join': {
+      const name = (document.getElementById('name').value || '').trim();
+      if (!name) { toast('請先輸入名字'); return; }
+      S.name = name; ls.set('bf_name', name);
+      if (a === 'host') startHost();
+      else {
+        const code = (document.getElementById('code').value || '').trim();
+        if (!/^\d{4}$/.test(code)) { toast('房號是 4 位數字'); return; }
+        joinRoom(code);
+      }
+      return;
+    }
+    case 'leave': if (confirm(S.isHost ? '你是房主，離開後房間會關閉，確定嗎？' : '確定離開房間？')) leave(); return;
+    case 'reconnect': joinRoom(S.code); return;
+    case 'sit': send({ t: 'sit', seat: +d.seat }); return;
+    case 'stand': send({ t: 'stand' }); return;
+    case 'kick': send({ t: 'kick', seat: +d.seat }); return;
+    case 'addNpc': send({ t: 'addNpc', seat: +d.seat, level: d.level }); return;
+    case 'mode': send({ t: 'mode', mode: d.mode }); return;
+    case 'start': send({ t: 'start' }); return;
+    case 'pinc': S.pick[+d.fi]++; render(); return;
+    case 'pdec': S.pick[+d.fi]--; render(); return;
+    case 'psubmit': send({ t: 'hand', counts: S.pick.slice() }); return;
+    case 'sfruit': S.selFruit = +d.fi; S.selN = minCall(S.room.game, S.selFruit); render(); return;
+    case 'ninc': S.selN++; render(); return;
+    case 'ndec': S.selN--; render(); return;
+    case 'call': send({ t: 'call', fi: S.selFruit, n: S.selN }); S.selFruit = null; return;
+    case 'judge':
+      if (Date.now() - S.judgeArm < 3000) { S.judgeArm = 0; send({ t: 'judge' }); }
+      else { S.judgeArm = Date.now(); render(); setTimeout(render, 3050); }
+      return;
+    case 'nextSet': send({ t: 'nextSet' }); return;
+    case 'lobby': send({ t: 'lobby' }); return;
+    case 'closeOverlay': S.overlay = null; S.reveal = null; render(); return;
+    case 'toggleLog': S.logOpen = !S.logOpen; render(); return;
+  }
+});
+
+render();
+})();
+</script>
+</body>
+</html>
