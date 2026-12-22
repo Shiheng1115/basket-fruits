@@ -6,7 +6,8 @@
 <title>籠球果實 Basket Fruits</title>
 <style>
 :root{--bg:#14211b;--panel:#1e3128;--panel2:#28432f;--ink:#f3efe4;--muted:#a9b8ad;--accent:#e9b949;--bad:#e5604d;--good:#5cc28a;--teamA:#6ab4ef;--teamB:#ef9a6a;}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;touch-action:manipulation}  /* 關掉連點兩下放大 */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 html,body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font-family:-apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif}
 body{user-select:none;-webkit-user-select:none}
 #app{max-width:1100px;margin:0 auto;padding:16px}
@@ -1115,6 +1116,11 @@ app.addEventListener('click', e => {
     case 'toggleLog': S.logOpen = !S.logOpen; render(); return;
   }
 });
+
+/* 擋掉 iPad／iPhone 的兩指縮放（Safari 會忽略 user-scalable=no） */
+['gesturestart', 'gesturechange', 'gestureend'].forEach(t => document.addEventListener(t, e => e.preventDefault(), { passive: false }));
+document.addEventListener('touchmove', e => { if (e.touches && e.touches.length > 1) e.preventDefault(); }, { passive: false });
+document.addEventListener('dblclick', e => e.preventDefault(), { passive: false });
 
 render();
 })();
