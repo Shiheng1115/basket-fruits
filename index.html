@@ -166,7 +166,7 @@ const Engine = (() => {
     { id: 'pear',  name: '梨子',   pts: 4, color: '#dccb4e' },
     { id: 'apple', name: '蘋果',   pts: 5, color: '#ec5f5f' },
   ];
-  const RULES = { players: 4, handSize: 5, maxSame: 3, maxCalls: 12, winScore: 10 };
+  const RULES = { players: 4, handSize: 5, maxSame: 3, maxCall: 12, winScore: 10 };
   const NF = FRUITS.length;
   const TOTAL = RULES.players * RULES.handSize;
 
@@ -184,6 +184,7 @@ const Engine = (() => {
         team: mode === 'team' ? p.team : null,
       })),
       setNo: 0, judgeSeq: 0, log: [], winnerPid: null, winnerTeam: null,
+      gameId: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
     };
     if (mode === 'team' && ['A', 'B'].some(t => st.players.filter(p => p.team === t).length !== 2)) fail('2 對 2 需要每隊 2 人');
     startSet(st);
@@ -262,7 +263,7 @@ const Engine = (() => {
     return seat;
   }
   const minCall = (st, fi) => (st.lastCallFor[fi] || 0) + 1;
-  const mustJudge = st => !!st.lastCall && st.callsSinceJudge >= RULES.maxCalls;
+  const mustJudge = st => !!st.lastCall && st.lastCall.n >= RULES.maxCall;   // 有人喊到 12 顆 → 下家必須審判
 
   function requireTurn(st, pid) {
     if (st.phase !== 'play') fail('現在不能行動');
@@ -274,11 +275,11 @@ const Engine = (() => {
 
   function call(st, pid, fi, n) {
     const p = requireTurn(st, pid);
-    if (mustJudge(st)) fail(`已經喊滿 ${RULES.maxCalls} 次，這次必須審判`);
+    if (mustJudge(st)) fail(`已經喊到 ${RULES.maxCall} 顆，這次必須審判`);
     if (!Number.isInteger(fi) || fi < 0 || fi >= NF) fail('請先選一種水果');
     if (st.locked[fi] !== undefined) fail(`${FRUITS[fi].name} 本局已經審判過，不能再喊`);
     if (!Number.isInteger(n) || n < minCall(st, fi)) fail(`${FRUITS[fi].name} 至少要喊 ${minCall(st, fi)} 顆`);
-    if (n > TOTAL) fail(`籃子裡只有 ${TOTAL} 顆球`);
+    if (n > RULES.maxCall) fail(`每種水果最多只能喊到 ${RULES.maxCall} 顆`);
     st.lastCall = { seat: p.seat, pid, fi, n };
     st.lastCallFor[fi] = n;
     st.callsSinceJudge += 1;
@@ -327,7 +328,7 @@ const Engine = (() => {
   function view(st, pid) {
     const reveal = st.phase === 'setEnd' || st.phase === 'over';
     return {
-      phase: st.phase, mode: st.mode, setNo: st.setNo, turnSeat: st.turnSeat,
+      gameId: st.gameId, phase: st.phase, mode: st.mode, setNo: st.setNo, turnSeat: st.turnSeat,
       players: st.players.slice().sort((a, b) => a.seat - b.seat).map(p => ({
         pid: p.pid, name: p.name, seat: p.seat, slot: p.slot, team: p.team, score: p.score, dice: st.dice[p.pid],
         retired: !!st.retired[p.pid], picked: !!st.hands[p.pid],
@@ -399,7 +400,7 @@ const Engine = (() => {
     for (let fi = 0; fi < NF; fi++) {
       if (v.locked && v.locked[fi] !== undefined) continue;
       const mn = ((v.lastCallFor && v.lastCallFor[fi]) || 0) + 1;
-      for (let n = mn; n <= Math.min(mn + 2, TOTAL); n++) {
+      for (let n = mn; n <= Math.min(mn + 2, RULES.maxCall); n++) {
         const q = P(fi, n);
         cands.push({ fi, n, q, score: q + (q > 0.7 ? 0.015 * FRUITS[fi].pts : 0) - (n - mn) * 0.02 });
       }
@@ -652,6 +653,10 @@ function onServerMessage(msg) {
     S.room = msg.data; S.lost = false; S.status = '';
     const g = S.room.game;
     if (g) {
+      if (g.gameId !== S.gameId) {   // 新的一場：所有「看過了沒」的紀錄重新開始
+        S.gameId = g.gameId; S.shownJudge = 0; S.pickSet = 0; S.diceSet = null; S.flipSeen = {};
+        S.reveal = null; S.overlay = null; clearTimeout(S.revealTimer);
+      }
       if (g.setNo !== S.pickSet) { S.pickSet = g.setNo; S.pick = [0, 0, 0, 0, 0]; S.selFruit = null; S.reveal = null; S.overlay = null; }
       if (g.lastJudge && g.lastJudge.seq > S.shownJudge) {
         // 先在桌面中央翻開球，2.3 秒後再跳出結果視窗
@@ -803,7 +808,7 @@ function homeHtml() {
       <li>或者對上一個人的喊數發動<b>審判</b>：打開籃子檢查。</li>
       <li>審判正確：審判者 + 該水果分數，被審判者 − 該水果分數。審判錯誤則相反。輸的人公開手球並退場。</li>
       <li>分數：${FR.map(f => `${f.name} ${f.pts}`).join('、')}。</li>
-      <li>喊滿 ${R.maxCalls} 次後，下一位必須審判。3 人退場時這一局結束，先拿到 ${R.winScore} 分的人獲勝。</li>
+      <li>每種水果最多喊到 ${R.maxCall} 顆；有人喊到 ${R.maxCall} 顆時，下一位必須審判。3 人退場時這一局結束，先拿到 ${R.winScore} 分的人獲勝。</li>
     </ul>
   </div>`;
 }
@@ -976,7 +981,7 @@ function feltHtml(g, base) {
   else if (lc) center = `<div class="muted">${pname(g, lc.pid)} 喊：</div>
       <span class="ph img callico">${fruitBallSvg(lc.fi)}</span>
       <div class="callbig">${esc(FR[lc.fi].name)} 至少 <b>${lc.n}</b> 顆</div>
-      <div class="muted">喊數 ${g.callsSinceJudge} / ${R.maxCalls}</div>`;
+      <div class="muted">${lc.n >= R.maxCall ? `已喊到 ${R.maxCall} 顆，下一位必須審判` : `最多可喊到 ${R.maxCall} 顆`}</div>`;
   else center = `<div class="muted">籃子裡共有 ${E.TOTAL} 顆球</div><div class="callbig">等待第一個喊數</div>`;
   const tp = g.players.find(p => p.seat === g.turnSeat);
   const arrow = g.phase === 'play' && !j && tp ? `<div class="arrow a${relOf(tp.seat, base)}"></div>` : '';
@@ -1008,18 +1013,18 @@ function actionHtml(g, me) {
   const fi = S.selFruit;
   const mn = fi === null ? 1 : minCall(g, fi);
   if (S.selN < mn) S.selN = mn;
-  if (S.selN > E.TOTAL) S.selN = E.TOTAL;
+  if (S.selN > R.maxCall) S.selN = R.maxCall;
   const armed = Date.now() - S.judgeArm < 3000;
   const judgeBtn = `<button class="danger" style="width:100%;margin-top:8px" data-a="judge" ${lc ? '' : 'disabled'}>
     ${armed ? '再按一次確定審判！' : (lc ? `審判「${FR[lc.fi].name} 至少 ${lc.n} 顆」` : '審判（目前沒有可審判的喊數）')}</button>`;
-  if (g.mustJudge) return `<div class="notice">已經喊滿 ${R.maxCalls} 次，這次必須審判。</div>${judgeBtn}`;
+  if (g.mustJudge) return `<div class="notice">已經喊到 ${R.maxCall} 顆，這次必須審判。</div>${judgeBtn}`;
   return `<div class="compact" style="margin-top:10px">
-    <div class="fruitbtns">${FR.map((f, i) => `<button class="${fi === i ? 'sel' : ''}" data-a="sfruit" data-fi="${i}" ${g.locked[i] !== undefined ? 'disabled' : ''}>${tok(i, 'xs')}${esc(f.name)}</button>`).join('')}</div>
+    <div class="fruitbtns">${FR.map((f, i) => `<button class="${fi === i ? 'sel' : ''}" data-a="sfruit" data-fi="${i}" ${g.locked[i] !== undefined || minCall(g, i) > R.maxCall ? 'disabled' : ''}>${tok(i, 'xs')}${esc(f.name)}</button>`).join('')}</div>
     <div class="row" style="justify-content:center;margin-top:8px">
       <span class="big">${fi === null ? '先選水果' : esc(FR[fi].name)}　至少</span>
       <div class="stepper" style="margin:0"><button data-a="ndec" ${fi === null || S.selN <= mn ? 'disabled' : ''}>−</button>
       <span class="n">${fi === null ? '–' : S.selN}</span>
-      <button data-a="ninc" ${fi === null || S.selN >= E.TOTAL ? 'disabled' : ''}>＋</button></div><span class="big">顆</span>
+      <button data-a="ninc" ${fi === null || S.selN >= R.maxCall ? 'disabled' : ''}>＋</button></div><span class="big">顆</span>
     </div>
     <button class="primary" style="width:100%;margin-top:8px" data-a="call" ${fi === null ? 'disabled' : ''}>喊數</button>
     ${judgeBtn}</div>`;
